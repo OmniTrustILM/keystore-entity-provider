@@ -5,6 +5,6 @@
   | | |_|\_\  \___|  \__, | |___/  \__|  \___/  |_|     \___| | |
  /_/                 |___/                                     \_\
 
-CZERTAINLY Entity Provider
+ILM Entity Provider
 ${application.title} ${application.version}
 Powered by Spring Boot ${spring-boot.version}

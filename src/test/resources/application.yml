@@ -8,6 +8,6 @@ spring:
   jpa:
     properties:
       hibernate:
-        dialect: com.czertainly.provider.entity.keystore.config.H2DialectExtended
+        dialect: com.otilm.provider.entity.keystore.config.H2DialectExtended
   flyway:
     enabled: false

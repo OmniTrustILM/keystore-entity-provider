@@ -23,10 +23,10 @@ public class KeytoolCommand {
     }
 
     public static String prepareKeytoolGenerateKeyPairCommand(String keystorePath, String keystoreType,
-            String keystorePassword, String alias, String keyalg, String keysize, String sigalg, String dname) {
+            String keystorePassword, String alias, KeyPairParameters keyPair) {
         return keytool("-genkeypair", keystorePath, keystoreType, keystorePassword) + alias(alias) + " -keyalg "
-                + keyalg + " -keysize " + keysize + " -sigalg " + sigalg + " -keypass " + keystorePassword + " -dname '"
-                + dname + "'";
+                + keyPair.keyalg() + " -keysize " + keyPair.keysize() + " -sigalg " + keyPair.sigalg() + " -keypass "
+                + keystorePassword + " -dname '" + keyPair.dname() + "'";
     }
 
     public static String prepareKeytoolGenerateCsrCommand(String keystorePath, String keystoreType,
@@ -42,5 +42,8 @@ public class KeytoolCommand {
 
     private static String alias(String alias) {
         return " -alias " + alias;
+    }
+
+    public record KeyPairParameters(String keyalg, String keysize, String sigalg, String dname) {
     }
 }

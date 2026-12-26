@@ -410,7 +410,7 @@ public class LocationServiceImpl implements LocationService {
             response = sshService
                     .runRemoteCommand(KeytoolCommand
                             .prepareKeytoolGenerateKeyPairCommand(keystorePath, keystoreType, keystorePassword, alias,
-                                    keyalg, keysize, sigalg, dname),
+                                    new KeytoolCommand.KeyPairParameters(keyalg, keysize, sigalg, dname)),
                             entity);
 
             if (response.startsWith(KEYTOOL_ERROR_PREFIX)) {

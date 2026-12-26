@@ -23,13 +23,13 @@ kubectl create namespace ilm
 **Create `values.yaml`**
 
 > **Note**
-> You can also use `--set` options for the helm to apply configuration for the chart.
+> You can also use the `--set` options of Helm to configure the chart.
 
 Copy the default `values.yaml` of the chart version you install and modify the values accordingly:
 ```bash
 helm show values --version <version> oci://hub.omnitrustregistry.com/ilm-helm/keystore-entity-provider > values.yaml
 ```
-Now edit the `values.yaml` according to your desired stated, see [Configurable parameters](#configurable-parameters) for more information.
+Now edit `values.yaml` to match your desired state. See [Configurable parameters](#configurable-parameters) for more information.
 
 Set at least `existingSecret` and the `database` values. If you do not use PgBouncer, set `global.database.pgBouncer.enabled` to `false`; otherwise `database.host` and `database.port` have no effect. [Deploy with Helm](../../../docs/site/deployment/helm.md) shows the complete procedure.
 

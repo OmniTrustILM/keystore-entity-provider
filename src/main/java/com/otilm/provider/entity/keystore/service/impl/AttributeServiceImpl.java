@@ -1,7 +1,10 @@
 package com.otilm.provider.entity.keystore.service.impl;
 
+import com.otilm.api.exception.ValidationError;
+import com.otilm.api.exception.ValidationException;
 import com.otilm.api.model.client.attribute.RequestAttribute;
 import com.otilm.api.model.common.attribute.common.AttributeType;
+import com.otilm.api.model.common.attribute.common.AttributeVersion;
 import com.otilm.api.model.common.attribute.common.BaseAttribute;
 import com.otilm.api.model.common.attribute.common.callback.AttributeCallback;
 import com.otilm.api.model.common.attribute.common.callback.AttributeCallbackMapping;
@@ -116,6 +119,13 @@ public class AttributeServiceImpl implements AttributeService {
     public boolean validateAttributes(String kind, List<RequestAttribute> attributes) {
         if (attributes == null) {
             return false;
+        }
+
+        for (RequestAttribute attribute : attributes) {
+            if (attribute.getVersion() != AttributeVersion.V2) {
+                throw new ValidationException(ValidationError
+                        .create("Attribute {} has an unsupported version, only v2 is supported.", attribute.getName()));
+            }
         }
 
         AttributeDefinitionUtils.validateAttributes(getAttributes(kind), attributes);

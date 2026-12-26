@@ -2,6 +2,8 @@ package com.otilm.provider.entity.keystore.service.impl;
 
 import com.otilm.api.exception.LocationException;
 import com.otilm.api.exception.NotFoundException;
+import com.otilm.api.exception.ValidationError;
+import com.otilm.api.exception.ValidationException;
 import com.otilm.api.model.client.attribute.RequestAttribute;
 import com.otilm.api.model.client.attribute.RequestAttributeV2;
 import com.otilm.api.model.common.attribute.common.AttributeType;
@@ -302,6 +304,7 @@ public class LocationServiceImpl implements LocationService {
             RemoveCertificateRequestDto request) throws NotFoundException, LocationException {
         EntityInstance entity = entityService.getEntityInstance(entityUuid);
         locationAttributeService.validateLocationAttributes(entity, request.getLocationAttributes());
+        List<MetadataAttributeV2> certificateMetadata = toV2Metadata(request.getCertificateMetadata());
 
         LocationDetailRequestDto detailRequest = new LocationDetailRequestDto();
         detailRequest.setLocationAttributes(request.getLocationAttributes());
@@ -314,8 +317,7 @@ public class LocationServiceImpl implements LocationService {
         RemoveCertificateResponseDto responseDto = new RemoveCertificateResponseDto();
 
         String alias = AttributeDefinitionUtils
-                .getSingleItemAttributeContentValue(META_ALIAS, request.getCertificateMetadata(),
-                        StringAttributeContentV2.class)
+                .getSingleItemAttributeContentValue(META_ALIAS, certificateMetadata, StringAttributeContentV2.class)
                 .getData();
 
         if (!StringUtils.isNotBlank(alias)) {
@@ -323,7 +325,7 @@ public class LocationServiceImpl implements LocationService {
                     + ". Nothing to remove";
             logger.info(message);
 
-            responseDto.setCertificateMetadata(toV2Metadata(request.getCertificateMetadata()));
+            responseDto.setCertificateMetadata(certificateMetadata);
             return responseDto;
         }
 
@@ -352,11 +354,8 @@ public class LocationServiceImpl implements LocationService {
         }
 
         responseDto
-                .setCertificateMetadata(toV2Metadata(request
-                        .getCertificateMetadata()
-                        .stream()
-                        .filter(e -> !entity.getName().equals(META_ALIAS))
-                        .toList()));
+                .setCertificateMetadata(
+                        certificateMetadata.stream().filter(e -> !entity.getName().equals(META_ALIAS)).toList());
 
         return responseDto;
     }
@@ -479,11 +478,13 @@ public class LocationServiceImpl implements LocationService {
         if (metadata == null) {
             return List.of();
         }
-        return metadata
-                .stream()
-                .filter(MetadataAttributeV2.class::isInstance)
-                .map(MetadataAttributeV2.class::cast)
-                .toList();
+        return metadata.stream().map(attribute -> {
+            if (attribute instanceof MetadataAttributeV2 v2) {
+                return v2;
+            }
+            throw new ValidationException(ValidationError
+                    .create("Metadata {} has an unsupported version, only v2 is supported.", attribute.getName()));
+        }).toList();
     }
 
     private String generateRandomFilename() {

@@ -14,6 +14,7 @@ import java.security.KeyStore;
 import java.security.cert.X509Certificate;
 import java.util.Base64;
 import java.util.List;
+import java.util.Map;
 import org.apache.sshd.client.SshClient;
 import org.apache.sshd.client.config.hosts.HostConfigEntry;
 import org.hibernate.engine.spi.PersistentAttributeInterceptable;
@@ -180,6 +181,24 @@ class KeystoreEntityProviderTest {
     }
 
     @Test
+    void refusesEntityAttributesOfAnotherVersion() throws Exception {
+        String uuid = createEntity("versioned");
+        String request = entity("other", EmbeddedSshHost.PASSWORD)
+                .replace("\"name\": \"host\", \"contentType\": \"string\", \"content\": [{",
+                        "\"name\": \"host\", \"contentType\": \"string\", \"version\": \"v3\", \"content\": [{\"contentType\": \"string\", ");
+        assertTrue(request.contains("\"v3\""));
+
+        mvc
+                .perform(json(post(ENTITIES), request))
+                .andExpect(status().isUnprocessableContent())
+                .andExpect(jsonPath("$[0]", containsString("host")));
+        mvc
+                .perform(json(put(ENTITIES + "/" + uuid), request))
+                .andExpect(status().isUnprocessableContent())
+                .andExpect(jsonPath("$[0]", containsString("host")));
+    }
+
+    @Test
     void validatesLocationAttributes() throws Exception {
         String entity = ENTITIES + "/" + createEntity("validated");
 
@@ -274,6 +293,29 @@ class KeystoreEntityProviderTest {
                 .perform(json(post(entity + "/locations/remove"),
                         "{\"locationAttributes\": %s}".formatted(location("PKCS12"))))
                 .andExpect(status().isOk());
+
+        assertTrue(openKeystore().isCertificateEntry("pushed"));
+    }
+
+    @Test
+    void refusesCertificateMetadataOfAnotherVersion() throws Exception {
+        String entity = ENTITIES + "/" + createEntity("kept");
+        String response = push(entity, certificate("copied"), "pushed")
+                .andExpect(status().isOk())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+        String request = JsonPath
+                .parse(response)
+                .add("$.certificateMetadata", Map
+                        .of("version", 3, "schemaVersion", "v3", "uuid", "0f3c1b52-6d0b-4f0e-8a53-2d6f0d4b7c11", "name",
+                                "note", "type", "meta", "contentType", "string", "properties", Map.of("label", "Note"),
+                                "content", List.of(Map.of("contentType", "string", "data", "any"))))
+                .jsonString();
+
+        remove(entity, request, "$.certificateMetadata")
+                .andExpect(status().isUnprocessableContent())
+                .andExpect(jsonPath("$[0]", containsString("note")));
 
         assertTrue(openKeystore().isCertificateEntry("pushed"));
     }

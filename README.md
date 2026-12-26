@@ -12,7 +12,7 @@ Keystore Entity Provider implements automation of certificate management related
 - JKS
 - PKCS#12
 
-It is compatible with the `Entity Ptovider` interface. This entity provider utilizes the SSH authorized connection with the servers and provider the location configuration of the keystores with access to generate and manipulate the content.
+It is compatible with the `Entity Provider` interface. The connector reaches the servers over SSH and runs `keytool` there to read and change the keystores.
 
 Keystore Entity Provider `Connector` allows you to perform the following operations:
 - Register servers (with SSH access)
@@ -56,13 +56,14 @@ For more information, please refer to the [ILM documentation](https://docs.otilm
 
 ## Docker container
 
-Keystore Entity Provider `Connector` is provided as a Docker container. Use the `hub.omnitrustregistry.com/ilm/keystore-entity-provider:tagname` to pull the required image from the repository. It can be configured using the following environment variables:
+Keystore Entity Provider `Connector` is provided as a Docker container. Use the `hub.omnitrustregistry.com/ilm/keystore-entity-provider:tagname` to pull the required image from the repository. The [configuration reference](docs/site/deployment/configuration.md) lists its environment variables.
 
-| Variable        | Description                                              | Required                                           | Default value |
-|-----------------|----------------------------------------------------------|----------------------------------------------------|---------------|
-| `JDBC_URL`      | JDBC URL for database access                             | ![](https://img.shields.io/badge/-YES-success.svg) | `N/A`         |
-| `JDBC_USERNAME` | Username to access the database                          | ![](https://img.shields.io/badge/-YES-success.svg) | `N/A`         |
-| `JDBC_PASSWORD` | Password to access the database                          | ![](https://img.shields.io/badge/-YES-success.svg) | `N/A`         |
-| `DB_SCHEMA`     | Database schema to use                                   | ![](https://img.shields.io/badge/-NO-red.svg)      | `keystore`    |
-| `PORT`          | Port where the service is exposed                        | ![](https://img.shields.io/badge/-NO-red.svg)      | `8080`        |
-| `JAVA_OPTS`     | Customize Java system properties for running application | ![](https://img.shields.io/badge/-NO-red.svg)      | `N/A`         |
+## Documentation and deployment
+
+| Path | Contents |
+|---|---|
+| [`docs/site`](docs/site/overview.md) | User documentation: overview, deployment, integration guide, operation and troubleshooting |
+| [`docs/postman`](docs/postman/README.md) | Postman collection to try the API of a locally running connector |
+| [`deploy/charts/keystore-entity-provider`](deploy/charts/keystore-entity-provider/README.md) | Helm chart |
+| [`deploy/operator`](deploy/operator/README.md) | `Connector` resource for the ILM operator |
+| [`connector.yaml`](connector.yaml) | Connector descriptor |

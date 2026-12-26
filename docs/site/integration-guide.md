@@ -25,7 +25,7 @@ The connector logs in with a user and a password, and runs `keytool` and `scp` a
 | `keytool` in the `PATH` of a command without a login shell | `ssh <USER>@<SERVER> keytool -help` shows the help |
 | `keytool` answers in English | The help of the command above is in English. If not, set an English locale for the user, for example `LC_ALL=C.UTF-8` |
 | `scp` on the server | `ssh <USER>@<SERVER> which scp` shows a path |
-| Read and write access to the keystore file | `ssh <USER>@<SERVER> test -w <KEYSTORE> && echo ok` shows `ok` |
+| Read and write access to the keystore file | `ssh <USER>@<SERVER> "test -r <KEYSTORE> && test -w <KEYSTORE>" && echo ok` shows `ok` |
 | Write access to `/tmp` | `ssh <USER>@<SERVER> test -w /tmp && echo ok` shows `ok` |
 
 If `keytool` works after a login but not with the command above, link it to a directory that is always in the `PATH`, for example:

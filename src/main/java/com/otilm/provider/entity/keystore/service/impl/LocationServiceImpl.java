@@ -61,6 +61,7 @@ public class LocationServiceImpl implements LocationService {
     public static final String META_ENTRY_TYPE = "keystore.containsKey";
     public static final String META_KSP = "keystore.provider";
     private static final String KEYTOOL_ERROR_PREFIX = "keytool error:";
+    private static final SecureRandom RANDOM = new SecureRandom();
     private final Logger logger = LoggerFactory.getLogger(this.getClass());
     private EntityService entityService;
     private SshService sshService;
@@ -486,9 +487,8 @@ public class LocationServiceImpl implements LocationService {
     }
 
     private String generateRandomFilename() {
-        SecureRandom random = new SecureRandom();
         byte[] r = new byte[8];
-        random.nextBytes(r);
+        RANDOM.nextBytes(r);
         return Base64.getUrlEncoder().encodeToString(r);
     }
 

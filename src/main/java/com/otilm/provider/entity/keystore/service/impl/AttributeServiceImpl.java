@@ -108,7 +108,6 @@ public class AttributeServiceImpl implements AttributeService {
 
             return attrs;
         } else {
-            logger.info("Unsupported kind {}", kind);
             throw new IllegalStateException("Unsupported kind " + kind);
         }
     }
@@ -120,13 +119,6 @@ public class AttributeServiceImpl implements AttributeService {
         }
 
         AttributeDefinitionUtils.validateAttributes(getAttributes(kind), attributes);
-
-        // CredentialDto credential =
-        // AttributeDefinitionUtils.getCredentialValue(AttributeConstants.ATTRIBUTE_CREDENTIAL, attributes);
-        // if (!isCredentialSupported(credential)) {
-        // logger.debug("Unsupported authentication type {}", credential.getKind());
-        // throw new ValidationException("Unsupported authentication type " + credential.getKind());
-        // }
 
         return true;
     }

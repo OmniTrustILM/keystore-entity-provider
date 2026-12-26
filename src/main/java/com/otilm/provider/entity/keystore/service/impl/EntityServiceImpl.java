@@ -23,7 +23,6 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
-import java.util.stream.Collectors;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.apache.sshd.client.SshClient;
 import org.apache.sshd.client.session.ClientSession;
@@ -63,7 +62,7 @@ public class EntityServiceImpl implements EntityService {
         List<EntityInstance> entities;
         entities = entityInstanceRepository.findAll();
         if (!entities.isEmpty()) {
-            return entities.stream().map(EntityInstance::mapToDto).collect(Collectors.toList());
+            return entities.stream().map(EntityInstance::mapToDto).toList();
         }
         return null;
     }

@@ -20,9 +20,9 @@ public class ExecutionTimeAdvice {
         Object object = point.proceed();
         long endtime = System.currentTimeMillis();
         logger
-                .info("Class Name: " + point.getSignature().getDeclaringTypeName() + ". Method Name: "
-                        + point.getSignature().getName() + ". Time taken for Execution is : " + (endtime - startTime)
-                        + "ms");
+                .info("Class Name: {}. Method Name: {}. Time taken for Execution is : {}ms",
+                        point.getSignature().getDeclaringTypeName(), point.getSignature().getName(),
+                        endtime - startTime);
         return object;
     }
 }

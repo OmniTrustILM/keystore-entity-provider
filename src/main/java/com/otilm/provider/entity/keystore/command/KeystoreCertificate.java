@@ -4,9 +4,9 @@ import java.security.cert.X509Certificate;
 
 public class KeystoreCertificate {
 
-    private X509Certificate certificate;
-    private boolean isKeyEntry;
-    private String alias;
+    private final X509Certificate certificate;
+    private final boolean isKeyEntry;
+    private final String alias;
 
     public KeystoreCertificate(X509Certificate certificate, boolean isKeyEntry, String alias) {
         this.certificate = certificate;

@@ -36,4 +36,4 @@ aspect:
   enabled: false
 logging:
   level:
-    com.czertainly: ${CZERTAINLY_LOG_LEVEL:INFO}
+    com.otilm: ${LOG_LEVEL:INFO}

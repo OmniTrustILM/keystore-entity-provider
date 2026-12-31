@@ -78,7 +78,9 @@ To deploy it:
                app.kubernetes.io/component: test-connection
    ```
 
-   The policy [restricts the network access](helm.md#2-restrict-network-access) to ILM Core, to the job that registers the connectors, and to the pod that `helm test` starts. It needs version 1.5.0 of the connector or later: platform chart 2.21.0 installs an older version and ignores `networkPolicy`.
+   The policy [restricts the network access](helm.md#2-restrict-network-access) to ILM Core, to the job that registers the connectors, and to the pod that `helm test` starts.
+
+   **Platform chart 2.21.0 ignores `networkPolicy`**, because it installs a version of the connector before 1.5.0. With this platform chart, create a NetworkPolicy of your own before you continue. It must select the pods with the label `app.kubernetes.io/name: keystore-entity-provider` and admit only the three sources above, on port 8080.
 
 3. Upgrade the platform.
 4. In the platform, open **Connectors** and approve `Keystore-Entity-Provider`.

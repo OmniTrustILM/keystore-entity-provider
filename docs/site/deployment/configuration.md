@@ -87,4 +87,4 @@ The connector then refuses a server in the file that presents another key. It st
 
 ## Credentials in the chart values
 
-Without `existingSecret`, the chart creates the Secret `keystore-entity-provider-secret` from `database.username` and `database.password`. Helm then keeps these values in its release history, so prefer your own Secret. Your Secret must have another name than this one.
+Without `existingSecret`, the chart creates the Secret `keystore-entity-provider-secret` from `database.username` and `database.password`. Helm then keeps these values in its release history, so prefer your own Secret. Your Secret must have another name than this one. When you change the user name or the password in the values and upgrade, the pod restarts.

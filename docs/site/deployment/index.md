@@ -45,8 +45,8 @@ kubectl -n ilm create secret generic keystore-entity-provider-credentials \
 | | [Helm](helm.md) | [Kubernetes Operator](operator.md) |
 |---|---|---|
 | You write | A values file | A `Connector` resource |
-| Registration in the platform | By hand | By hand |
-| Network access | You restrict it with a NetworkPolicy | The operator creates a NetworkPolicy |
+| Registration in the platform | By hand, or automatic if you set it | By hand |
+| Network access | You switch on a NetworkPolicy in the values | The operator creates a NetworkPolicy |
 | Requires | Helm 3.8 or later | Kubernetes Operator 1.1.0 or later |
 
 ### As part of the platform chart
@@ -58,22 +58,29 @@ The connector uses the database in `global.database` of the platform values. If 
 To deploy it:
 
 1. [Create the Secret](#2-create-the-secret) as above, with the user and the password of the platform database.
-2. [Restrict the network access](helm.md#2-restrict-network-access). Also admit the job that registers the connectors: add another entry under `from`, with the name of your platform release:
-
-   ```yaml
-   - podSelector:
-       matchLabels:
-         batch.kubernetes.io/job-name: <PLATFORM_RELEASE>-register-connectors-job
-   ```
-
-3. Add this to the values of the platform, and upgrade it:
+2. Add this to the values of the platform, with the name of your platform release:
 
    ```yaml
    keystoreEntityProvider:
      enabled: true
      existingSecret: keystore-entity-provider-credentials
+     networkPolicy:
+       enabled: true
+       ingress:
+         - podSelector:
+             matchLabels:
+               app.kubernetes.io/name: platform-core
+         - podSelector:
+             matchLabels:
+               batch.kubernetes.io/job-name: <PLATFORM_RELEASE>-register-connectors-job
+         - podSelector:
+             matchLabels:
+               app.kubernetes.io/component: test-connection
    ```
 
+   The policy [restricts the network access](helm.md#2-restrict-network-access) to ILM Core, to the job that registers the connectors, and to the pod that `helm test` starts. It needs version 1.5.0 of the connector or later: platform chart 2.21.0 installs an older version and ignores `networkPolicy`.
+
+3. Upgrade the platform.
 4. In the platform, open **Connectors** and approve `Keystore-Entity-Provider`.
 
 Continue with the [integration guide](../integration-guide.md).

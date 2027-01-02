@@ -11,6 +11,8 @@ This repository contains [Helm](https://helm.sh/) charts as part of the ILM plat
 
 ## Using this Chart
 
+The platform chart `ilm` contains this chart under the key `keystoreEntityProvider`. To use it there, set `keystoreEntityProvider.enabled` to `true`, and put the other values of this chart, except `global`, under the same key. The platform chart registers the connector itself, so leave `registration` empty there. See [As part of the platform chart](../../../docs/site/deployment/index.md#as-part-of-the-platform-chart).
+
 ### Installation
 
 **Create namespace**
@@ -54,15 +56,17 @@ Always make sure you save the `values.yaml` and all `--set` and `--set-file` opt
 > **Warning**
 > Be sure that you always save your previous configuration!
 
-For upgrading the installation, update your configuration. If your `values.yaml` is a copy of the defaults of an older version, remove `image.tag` from it: otherwise the old image stays in use. Then run:
+For upgrading the installation, update your configuration. If your `values.yaml` is a copy of the defaults of an older version, remove `image.tag`, `image.digest` and `global.replicaCount` from it: otherwise the old image stays in use, and `replicaCount` has no effect. For the same reason, do not upgrade with `--reuse-values`. Then run:
 ```bash
 helm upgrade --namespace ilm --version <version> -f values.yaml ilm-keystore-entity-provider oci://hub.omnitrustregistry.com/ilm-helm/keystore-entity-provider
 ```
 
 > **Note**
-> If the same pull secret is in `global.image.pullSecrets` and in `image.pullSecrets`, the first upgrade from version 1.4 or older can remove it from the Deployment. See [Upgrade from 2.1.0 or older](https://github.com/OmniTrustILM/helm-common#upgrade-from-210-or-older).
+> Check two settings before the first upgrade from version 1.4 or older if the release was installed with Helm 3, or with Helm 4 and `--server-side=false`:
+> - a pull secret that is in `global.image.pullSecrets` and in `image.pullSecrets`
+> - a variable in `additionalEnv.variables` or `global.additionalEnv.variables` that the chart also sets, such as `JAVA_OPTS`, or that is in both lists
 >
-> The same can happen to an environment variable that is defined twice: in `global.additionalEnv.variables` and in `additionalEnv.variables`, or in one of them and by the chart itself, such as `LOGGING_LEVEL_COM_OTILM`. To keep it, run this upgrade with Helm 4 and `--server-side=true`, or run the same upgrade twice.
+> The older chart rendered them twice, and this upgrade removes both copies from the Deployment, although Helm reports success. To keep them, use Helm 4 with `--server-side=true` for this upgrade, or run the same upgrade twice. See [Upgrade from 2.1.0 or older](https://github.com/OmniTrustILM/helm-common#upgrade-from-210-or-older).
 
 ### Uninstall
 
@@ -74,7 +78,7 @@ helm uninstall --namespace ilm ilm-keystore-entity-provider
 ## Configurable parameters
 
 You can find current values in the [values.yaml](values.yaml).
-You can also Specify each parameter using the `--set` or `--set-file` argument to `helm install`.
+You can also specify each parameter using the `--set` or `--set-file` argument to `helm install`.
 
 ### Global parameters
 
@@ -91,17 +95,17 @@ Global values are used to define common parameters for the chart and all its sub
 | global.volumes.ephemeral.storageClassName | `""`                   | Global ephemeral volume storage class name for `storage` type         |
 | global.volumes.ephemeral.custom           | `{}`                   | Global custom definition of the ephemeral volume for `custom` type    |
 | global.database.type                      | `""`                   | Type of the database, currently only `postgresql` is supported        |
-| global.database.host                      | `""`                   | Host where is the database located                                    |
-| global.database.port                      | `""`                   | Port on which is the database listening                               |
+| global.database.host                      | `""`                   | Host where the database is located                                    |
+| global.database.port                      | `""`                   | Port on which the database is listening                               |
 | global.database.name                      | `""`                   | Database name                                                         |
 | global.database.username                  | `""`                   | Username to access the database                                       |
 | global.database.password                  | `""`                   | Password to access the database                                       |
 | global.database.pgBouncer.enabled         | `true`                 | Enable pgBouncer for database connection pooling and management       |
-| global.database.pgBouncer.host            | `"pg-bouncer-service"` | Host where is the pgBouncer located                                   |
-| global.database.pgBouncer.port            | `5432`                 | Port on which is the pgBouncer listening                              |
+| global.database.pgBouncer.host            | `"pg-bouncer-service"` | Host where the pgBouncer is located                                   |
+| global.database.pgBouncer.port            | `5432`                 | Port on which the pgBouncer is listening                              |
 | global.httpProxy                          | `""`                   | Proxy to be used to access external resources through http            |
 | global.httpsProxy                         | `""`                   | Proxy to be used to access external resources through https           |
-| global.noProxy                            | `""`                   | Defines list of external resources that should not use proxy settings |
+| global.noProxy                            | `""`                   | List of external resources that should not use proxy settings         |
 | global.initContainers                     | `[]`                   | Global init containers                                                |
 | global.sidecarContainers                  | `[]`                   | Global sidecar containers                                             |
 | global.additionalVolumes                  | `[]`                   | Global additional volumes                                             |
@@ -143,14 +147,14 @@ The following values may be configured:
 | volumes.ephemeral.storageClassName           | `""`                                  | Ephemeral volume storage class name for `storage` type                                                                 |
 | volumes.ephemeral.custom                     | `{}`                                  | Custom definition of the ephemeral volume for `custom` type                                                            |
 | database.type                                | `"postgresql"`                        | Type of the database, currently only `postgresql` is supported                                                         |
-| database.host                                | `"host.docker.internal"`              | Host where is the database located                                                                                     |
-| database.port                                | `5432`                                | Port on which is the database listening                                                                                |
+| database.host                                | `"host.docker.internal"`              | Host where the database is located                                                                                     |
+| database.port                                | `5432`                                | Port on which the database is listening                                                                                |
 | database.name                                | `"ilmdb"`                      | Database name                                                                                                          |
 | database.username                            | `"ilmuser"`                    | Username to access the database                                                                                        |
 | database.password                            | `"your-strong-password"`              | Password to access the database                                                                                        |
 | httpProxy                                    | `""`                                  | Proxy to be used to access external resources through http                                                             |
 | httpsProxy                                   | `""`                                  | Proxy to be used to access external resources through https                                                            |
-| noProxy                                      | `""`                                  | Defines list of external resources that should not use proxy settings                                                  |
+| noProxy                                      | `""`                                  | List of external resources that should not use proxy settings                                                          |
 | logging.level                                | `"INFO"`                              | Allowed values are `"INFO"`, `"DEBUG"`, `"WARN"`, `"TRACE"`, `"ERROR"`. `"DEBUG"` and `"TRACE"` can write sensitive data to the log                                                            |
 | service.type                                 | `"ClusterIP"`                         | Type of the service that is exposed                                                                                    |
 | service.port                                 | `8080`                                | Port number of the exposed service                                                                                     |
@@ -178,7 +182,7 @@ The following values may be configured:
 
 #### Registration parameters
 
-A Job registers the connector in the platform after each installation and upgrade. It runs only if `registration` is set and the number of replicas is not 0. A failed registration does not fail the release; the log of the Job shows the reason. [Register the connector](../../../docs/site/deployment/helm.md#5-register-the-connector) has an example.
+A Job registers the connector in the platform with each installation and upgrade. It runs only if `registration` is set and the number of replicas is not 0. A failed registration does not fail the release; the log of the Job shows the reason. [Register the connector](../../../docs/site/deployment/helm.md#5-register-the-connector) has an example.
 
 | Parameter                       | Default value | Description                                                                     |
 |---------------------------------|---------------|---------------------------------------------------------------------------------|
@@ -187,6 +191,21 @@ A Job registers the connector in the platform after each installation and upgrad
 | registration.versions           | none          | Versions of the interface to register. Set `v1`: an empty list registers `v2`, which this connector does not have |
 | registration.versions[].version | none          | `v1`, required for each entry                                                   |
 | registration.versions[].name    | none          | Name for this version                                                           |
+
+#### Parameters of the curl image
+
+The registration Job and the pod of `helm test` use this image. They run on the nodes that `nodeSelector` and `tolerations` select.
+
+| Parameter              | Default value               | Description                                                                |
+|------------------------|-----------------------------|----------------------------------------------------------------------------|
+| curl.image.registry    | `hub.omnitrustregistry.com` | Docker registry name for the image                                         |
+| curl.image.repository  | `ilm`                       | Docker image repository name                                               |
+| curl.image.name        | `curl`                      | Docker image name                                                          |
+| curl.image.tag         | `8.24.0`                    | Docker image tag                                                           |
+| curl.image.digest      | `""`                        | Docker image digest, will override tag if specified                        |
+| curl.image.pullPolicy  | `IfNotPresent`              | Image pull policy                                                          |
+| curl.image.pullSecrets | `[]`                        | Array of secret names for image pull; `image.pullSecrets` is not used here |
+| curl.image.resources   | `{}`                        | The resources for the container                                            |
 
 #### Customization parameters
 
@@ -203,7 +222,7 @@ A Job registers the connector in the platform after each installation and upgrad
 
 #### Probes parameters
 
-For mode details about probes, see the [Kubernetes documentation](https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/).
+For more details about probes, see the [Kubernetes documentation](https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/).
 
 | Parameter                                  | Default value | Description                                                                        |
 |--------------------------------------------|---------------|------------------------------------------------------------------------------------|

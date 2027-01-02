@@ -58,7 +58,7 @@ The connector uses the database in `global.database` of the platform values. If 
 To deploy it:
 
 1. [Create the Secret](#2-create-the-secret) as above, with the user and the password of the platform database.
-2. Add this to the values of the platform, with the name of your platform release:
+2. Add this to the values of the platform:
 
    ```yaml
    keystoreEntityProvider:
@@ -72,15 +72,16 @@ To deploy it:
                app.kubernetes.io/name: platform-core
          - podSelector:
              matchLabels:
-               batch.kubernetes.io/job-name: <PLATFORM_RELEASE>-register-connectors-job
-         - podSelector:
-             matchLabels:
                app.kubernetes.io/component: test-connection
    ```
 
-   The policy [restricts the network access](helm.md#2-restrict-network-access) to ILM Core, to the job that registers the connectors, and to the pod that `helm test` starts.
+   The policy [restricts the network access](helm.md#2-restrict-network-access): it admits ILM Core and every pod in the namespace with the label `app.kubernetes.io/component: test-connection`, including the test pods of other connectors.
 
-   **Platform chart 2.21.0 ignores `networkPolicy`**, because it installs a version of the connector before 1.5.0. With this platform chart, create a NetworkPolicy of your own before you continue. It must select the pods with the label `app.kubernetes.io/name: keystore-entity-provider` and admit only the three sources above, on port 8080.
+   **Platform chart 2.21.0 ignores `networkPolicy`**, because it installs a version of the connector before 1.5.0. With this platform chart, create a NetworkPolicy of your own before you continue. It must select the pods with the label `app.kubernetes.io/name: keystore-entity-provider` and admit only these sources on port 8080:
+
+   - ILM Core, with the label `app.kubernetes.io/name: platform-core`
+   - the job that registers the connectors, which calls the connector in this version, with the label `batch.kubernetes.io/job-name: <PLATFORM_RELEASE>-register-connectors-job`; `<PLATFORM_RELEASE>` is the name of the Helm release of the platform
+   - the pod that `helm test` starts, with the label `app.kubernetes.io/name: keystore-entity-provider`
 
 3. Upgrade the platform.
 4. In the platform, open **Connectors** and approve `Keystore-Entity-Provider`.

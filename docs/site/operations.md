@@ -59,3 +59,10 @@ The keystores are only on your servers. The backup of the database does not cont
 4. Sync one location to check the connection.
 
 The connector updates its tables when it starts. To go back to an older version, stop the connector, restore the backup, and then install the older version.
+
+### Upgrade to 1.5.0
+
+This applies to the Helm chart only:
+
+- `replicaCount` now takes effect. Before, `global.replicaCount` always replaced it. In the platform chart, it still does. [Keep it at 1](#keep-one-replica).
+- The chart creates no autoscaler, so the `autoscaling` limits have no effect. If you run an autoscaler of your own, keep `autoscaling.enabled: true`: the chart then does not set the number of replicas, and `replicaCount` has no effect. Otherwise, remove the `autoscaling` block and set the number with `replicaCount`.
